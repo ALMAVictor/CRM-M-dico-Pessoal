@@ -176,6 +176,7 @@ export function useDoctors() {
       id: Date.now(),
       contacts: doctor.contacts || [],
       tags: doctor.tags || [],
+      ideas: doctor.ideas || [],
       created_at: new Date().toISOString(),
       createdAt: new Date().toISOString() // Mantém compatibilidade
     };
@@ -269,6 +270,50 @@ export function useDoctors() {
     return tasks.filter(t => !t.completed);
   }
 
+  // Idea functions
+  function addIdea(doctorId, idea) {
+    const numId = typeof doctorId === 'string' ? Number(doctorId) : doctorId;
+    const newIdea = {
+      id: Date.now(),
+      text: idea.text,
+      date: idea.date || new Date().toISOString(),
+      context: idea.context || ""
+    };
+    setDoctors(prev =>
+      prev.map(d =>
+        d.id === numId
+          ? { ...d, ideas: [newIdea, ...(d.ideas || [])] }
+          : d
+      )
+    );
+  }
+
+  function updateIdea(doctorId, ideaId, data) {
+    const numDoctorId = typeof doctorId === 'string' ? Number(doctorId) : doctorId;
+    const numIdeaId = typeof ideaId === 'string' ? Number(ideaId) : ideaId;
+    setDoctors(prev =>
+      prev.map(d => {
+        if (d.id !== numDoctorId) return d;
+        const updatedIdeas = (d.ideas || []).map(idea =>
+          idea.id === numIdeaId ? { ...idea, ...data } : idea
+        );
+        return { ...d, ideas: updatedIdeas };
+      })
+    );
+  }
+
+  function deleteIdea(doctorId, ideaId) {
+    const numDoctorId = typeof doctorId === 'string' ? Number(doctorId) : doctorId;
+    const numIdeaId = typeof ideaId === 'string' ? Number(ideaId) : ideaId;
+    setDoctors(prev =>
+      prev.map(d => {
+        if (d.id !== numDoctorId) return d;
+        const filtered = (d.ideas || []).filter(idea => idea.id !== numIdeaId);
+        return { ...d, ideas: filtered };
+      })
+    );
+  }
+
   return {
     doctors,
     tasks,
@@ -284,6 +329,9 @@ export function useDoctors() {
     completeTask,
     getDoctorTasks,
     getAllPendingTasks,
+    addIdea,
+    updateIdea,
+    deleteIdea,
     isUsingSupabase: isSupabaseConfigured,
   };
 }
